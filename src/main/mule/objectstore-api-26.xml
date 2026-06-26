@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:os="http://www.mulesoft.org/schema/mule/os"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="f3ff11ee-8368-47c0-8d61-915b95309201" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<os:object-store name="Object_store" doc:name="Object store" doc:id="f856fe45-3417-4c6f-8a96-5a3dfbde97df" entryTtl="1" entryTtlUnit="HOURS" expirationIntervalUnit="HOURS"/>
+	<flow name="objectstore-api-26Flow" doc:id="27222373-2d7b-48b9-9760-8fd3ce407d4a" >
+		<http:listener doc:name="Listener" doc:id="6172f92b-004c-472c-b829-7e1274b3c154" config-ref="HTTP_Listener_config" path="/store"/>
+		<os:store doc:name="Store" doc:id="d4d0a8ac-c1de-4f13-9294-35da9c2f3bbf" key="#[payload.id]" objectStore="Object_store"/>
+		<logger level="INFO" doc:name="Logger" doc:id="70846d69-6187-43a2-b137-934208033e97" message="#[payload]"/>
+	</flow>
+	<flow name="objectstore-api-26Flow1" doc:id="4432b19b-38a8-49c5-812f-e8f7f5a31412" >
+		<http:listener doc:name="Listener" doc:id="1243effc-0d9c-4568-b637-466ca392e164" config-ref="HTTP_Listener_config" path="/retrieve"/>
+		<os:retrieve doc:name="Retrieve" doc:id="e9eb513c-92bc-461c-a5e6-72aba9662338" key="#[payload.id]" objectStore="Object_store">
+			<os:default-value ><![CDATA[#[payload]]]></os:default-value>
+		</os:retrieve>
+		<ee:transform doc:name="Transform Message" doc:id="e0956900-02b6-471a-9895-54e79d2ac2ed" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="c52f927f-b8cb-4874-a625-00e38b34173a" message="#[payload]"/>
+	</flow>
+	<flow name="objectstore-api-26Flow2" doc:id="c4bc677c-ff3e-47d3-836c-0b68da3f1012" >
+		<http:listener doc:name="Listener" doc:id="51af49ea-3d51-4a5f-9e9a-74117ce9418a" config-ref="HTTP_Listener_config" path="/contains"/>
+		<os:contains doc:name="Contains" doc:id="205564f9-702f-4af8-a1c9-df179fcbbf2a" key="#[payload.id]" objectStore="Object_store"/>
+		<ee:transform doc:name="Transform Message" doc:id="01e29d0c-54cb-4104-ad1f-41e9f0a122d8" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="9c8cb246-88a0-4dcb-9693-b8577c46170a" message="#[payload]"/>
+	</flow>
+</mule>
